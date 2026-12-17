@@ -10,9 +10,16 @@ const PRICES: [string, number, number, number, number][] = [
 ];
 const FALLBACK = PRICES.at(-1)!; // unknown model: assume the dearest here, so --max-usd still protects you
 
-export function dollars(usage: Trial["usage"]): number {
+export function dollars(usage: Trial["usage"]) {
   return usage.reduce((sum, { model, usage: u }) => {
     const [, input, output, read, write] = PRICES.find(([name]) => model.includes(name)) ?? FALLBACK;
-    return sum + (u.input_tokens * input + u.output_tokens * output + (u.cache_read_input_tokens ?? 0) * read + (u.cache_creation_input_tokens ?? 0) * write) / 1e6;
+    return (
+      sum +
+      (u.input_tokens * input +
+        u.output_tokens * output +
+        (u.cache_read_input_tokens ?? 0) * read +
+        (u.cache_creation_input_tokens ?? 0) * write) /
+        1e6
+    );
   }, 0);
 }

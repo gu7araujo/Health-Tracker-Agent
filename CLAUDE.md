@@ -5,6 +5,7 @@ Back-end (TypeScript, Node 22, ESM) for the Health-Tracker iPhone app's Claude c
 ## Related repo: the iPhone app
 
 The front-end lives in https://github.com/gu7araujo/Health-Tracker-App (public). Check it when you need the real implementation:
+
 - data models (day, meal, workout, mood, day status)
 - the tool handlers that run `get_days`, `log_water`, `manage_meal`, `manage_workout`, `set_mood`
 - the client side of the contract in `src/contract.ts`
@@ -15,6 +16,8 @@ Tool schemas in `src/tools.ts` must match the app. A local checkout may be liste
 
 ```bash
 npm run typecheck   # tsc --noEmit
+npm run lint        # ESLint, type-aware
+npm run format      # Prettier --write (format:check to verify)
 npm test            # mocked tests, no network, free: run after every change
 npm run dev         # local server, REAL billed API calls
 npm run eval        # free listing; adding --go makes billed calls
@@ -37,6 +40,7 @@ Never run billed commands (`dev` against the real API, `eval -- --go`, `eval:jud
 - Write tools must stay in `WRITE_TOOLS` (`src/tools.ts`), so the app asks the user to confirm.
 - Storage goes through the `ConversationStore` interface. `InMemoryStore` is for tests/dev only; production uses `PostgresStore`.
 - Imports use the `.js` extension (NodeNext).
+- Inferred types over annotations. `any` is the enemy: use `unknown` and narrow it.
 - Keep it simple: `node:http`, no framework, minimal dependencies.
 
 ## Security & privacy (public repo)

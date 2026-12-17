@@ -4,11 +4,16 @@ import { NotFoundError, type Conversation, type ConversationStore } from "./stor
 
 export class BusyError extends Error {}
 
+type Row = { id: string; messages: Conversation["messages"]; last_message_id: string | null; tool_rounds: number };
+
 const LEASE_SECONDS = 300; // ≥ the platform's request timeout, so a live request never loses its lease
 
-/** One instance per request: `owner` is the authenticated principal (lesson 10). */
+/** One instance per request: `owner` is the authenticated principal. */
 export class PostgresStore implements ConversationStore {
-  constructor(private readonly pool: pg.Pool, private readonly owner: string) {}
+  constructor(
+    private readonly pool: pg.Pool,
+    private readonly owner: string,
+  ) {}
 
   async withConversation<T>(id: string | null, fn: (c: Conversation) => Promise<T>): Promise<T> {
     const token = randomUUID(); // this request's lease
@@ -36,7 +41,7 @@ export class PostgresStore implements ConversationStore {
 
   private async acquire(id: string, token: string): Promise<Conversation> {
     for (let attempt = 0; attempt < 20; attempt++) {
-      const { rows } = await this.pool.query(
+      const { rows } = await this.pool.query<Row>(
         `UPDATE conversations
             SET lease_token = $3, lease_until = now() + make_interval(secs => $4)
           WHERE id = $1 AND owner = $2
@@ -46,9 +51,17 @@ export class PostgresStore implements ConversationStore {
       );
       const row = rows[0];
       if (row) {
-        return { id: row.id, messages: row.messages, lastMessageId: row.last_message_id, toolRoundsThisTurn: row.tool_rounds };
+        return {
+          id: row.id,
+          messages: row.messages,
+          lastMessageId: row.last_message_id,
+          toolRoundsThisTurn: row.tool_rounds,
+        };
       }
-      const exists = await this.pool.query(`SELECT 1 FROM conversations WHERE id = $1 AND owner = $2`, [id, this.owner]);
+      const exists = await this.pool.query(`SELECT 1 FROM conversations WHERE id = $1 AND owner = $2`, [
+        id,
+        this.owner,
+      ]);
       if (exists.rowCount === 0) throw new NotFoundError(`No conversation ${id}`); // also: someone else's id
       await new Promise((r) => setTimeout(r, 250)); // busy: another request holds the lease
     }

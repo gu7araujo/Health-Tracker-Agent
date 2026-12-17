@@ -1,4 +1,4 @@
--- Conversations: the transcript per conversation, owned by one principal (lesson 11).
+-- Conversations: the transcript per conversation, owned by one principal.
 CREATE TABLE IF NOT EXISTS conversations (
   id              text PRIMARY KEY,
   owner           text NOT NULL,              -- session token's sub
@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS conversations (
 );
 CREATE INDEX IF NOT EXISTS conversations_updated_at ON conversations (updated_at);
 
--- Free quota per principal per day (lesson 10).
+-- Free quota per principal per day.
 CREATE TABLE IF NOT EXISTS usage_daily (
   principal text NOT NULL,
   day       date NOT NULL,

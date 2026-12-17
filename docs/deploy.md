@@ -3,6 +3,7 @@
 Cloud Run in `us-east4`, Neon Postgres in AWS `us-east-1`, secrets in Google Secret Manager. Why: [decisions.md](decisions.md). Code changes needed first: [production-changes.md](production-changes.md).
 
 ## 1. Config from the environment only
+
 In `src/agent.ts`, drop the `./secrets.js` import and let the SDK read the environment (`ANTHROPIC_API_KEY`; locally you can keep `ANTHROPIC_BASE_URL` + `ANTHROPIC_AUTH_TOKEN` as env vars for your gateway):
 
 ```ts
@@ -12,6 +13,7 @@ const client = new Anthropic({ timeout: 60_000, maxRetries: 2 });
 `src/secrets.ts` is then no longer part of the build.
 
 ## 2. Wire auth, store and limits in `server.ts`
+
 Per request: `principal = await principalOf(req.headers.authorization)` (401 on failure) → `new PostgresStore(pool, principal)` → handlers.
 
 - Map `BusyError` → 409 and quota → 429.
@@ -20,6 +22,7 @@ Per request: `principal = await principalOf(req.headers.authorization)` (401 on 
 - Add `/auth/challenge`, `/auth/register`, `/auth/refresh`.
 
 ## 3. Create the database
+
 Neon → new project in AWS `us-east-1` → copy the **pooled** connection string, then:
 
 ```bash
@@ -80,6 +83,7 @@ gcloud services enable run.googleapis.com secretmanager.googleapis.com \
 ```
 
 ## 7. Store the three secrets
+
 Use a **new** production API key from its own Console workspace.
 
 ```bash
@@ -115,9 +119,11 @@ gcloud run services logs read health-agent --region us-east4 --limit 20
 Then send one real message from the app on a device (App Attest needs real hardware).
 
 ## 10. Set the money guards
+
 - Claude Console: a monthly spend limit on the production workspace.
 - Google Cloud: a billing budget with an email alert.
 - Schedule the retention `DELETE`: Cloud Scheduler calling an internal endpoint (preferred with `min-instances 0`), or once an hour inside the server.
 
 ## 11. Point the app at the URL and ship to TestFlight
-Release configuration → the `run.app` URL. Consent screen, auth token, error handling and timeouts as in the blueprint's §6.
+
+Release configuration → the `run.app` URL. In the app, also ship: the consent screen, the auth token ([decisions.md §4](decisions.md#4-auth-app-issued-session-tokens--app-attest)), error handling ([decisions.md §7](decisions.md#7-http-status-mapping)) and request timeouts.

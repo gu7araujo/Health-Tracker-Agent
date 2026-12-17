@@ -1,4 +1,4 @@
-// The back-end ↔ app contract (blueprint §5). These are YOUR types, not the SDK's:
+// The back-end ↔ app contract. These are our own types, not the SDK's:
 // the app never sees Anthropic's message format.
 
 export interface ChatContext {

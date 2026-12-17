@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type Anthropic from "@anthropic-ai/sdk";
 
-/** Everything the back-end keeps per conversation (blueprint §5). No separate state field. */
+/** Everything the back-end keeps per conversation. No separate state field. */
 export interface Conversation {
   id: string;
   messages: Anthropic.Beta.BetaMessageParam[]; // the exact transcript sent to the API
@@ -27,17 +27,19 @@ export class InMemoryStore implements ConversationStore {
   async withConversation<T>(id: string | null, fn: (c: Conversation) => Promise<T>): Promise<T> {
     const key = id ?? randomUUID();
     const previous = this.locks.get(key) ?? Promise.resolve();
-    const run = previous.catch(() => {}).then(async () => {
-      let convo = this.conversations.get(key);
-      if (!convo) {
-        if (id !== null) throw new NotFoundError(`No conversation ${id}`);
-        convo = { id: key, messages: [], lastMessageId: null, toolRoundsThisTurn: 0 };
-      }
-      const draft = structuredClone(convo); // a failed fn leaves the stored copy untouched
-      const result = await fn(draft);
-      this.conversations.set(key, draft);
-      return result;
-    });
+    const run = previous
+      .catch(() => {})
+      .then(async () => {
+        let convo = this.conversations.get(key);
+        if (!convo) {
+          if (id !== null) throw new NotFoundError(`No conversation ${id}`);
+          convo = { id: key, messages: [], lastMessageId: null, toolRoundsThisTurn: 0 };
+        }
+        const draft = structuredClone(convo); // a failed fn leaves the stored copy untouched
+        const result = await fn(draft);
+        this.conversations.set(key, draft);
+        return result;
+      });
     this.locks.set(key, run);
     return run;
   }

@@ -1,5 +1,5 @@
-// Minimal HTTP server for the contract (blueprint §5), on node:http so there's no framework to learn.
-// Out of scope here, but required before shipping: authenticating the app and the user.
+// Minimal HTTP server for the contract, on node:http (no framework).
+// Not authenticated yet: required before shipping (docs/plan.md).
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { ConflictError, handleMessage, handleState, handleToolResults } from "./agent.js";
 import type { ChatResponse, PostMessageBody, PostToolResultsBody } from "./contract.js";
@@ -18,15 +18,19 @@ function sendJson(res: ServerResponse, status: number, body: unknown) {
   res.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(body));
 }
 
-/** Streams text deltas as SSE when the app asks for it (lesson 7); the final event is the normal response. */
-async function run(req: IncomingMessage, res: ServerResponse, work: (onText?: (d: string) => void) => Promise<ChatResponse>) {
+/** Streams text deltas as SSE when the app asks for it; the final event is the normal response. */
+async function run(
+  req: IncomingMessage,
+  res: ServerResponse,
+  work: (onText?: (d: string) => void) => Promise<ChatResponse>,
+) {
   if (req.headers.accept !== "text/event-stream") return sendJson(res, 200, await work());
   res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-cache" });
   const result = await work((delta) => res.write(`event: text\ndata: ${JSON.stringify({ delta })}\n\n`));
   res.end(`event: result\ndata: ${JSON.stringify(result)}\n\n`);
 }
 
-createServer(async (req, res) => {
+async function handle(req: IncomingMessage, res: ServerResponse) {
   const url = new URL(req.url ?? "/", "http://localhost");
   try {
     if (req.method === "POST" && url.pathname === "/chat/messages") {
@@ -48,4 +52,8 @@ createServer(async (req, res) => {
     if (!res.headersSent) sendJson(res, 500, { error: "internal error" });
     else res.end();
   }
-}).listen(PORT, () => console.log(`Health-Tracker agent back-end on http://localhost:${PORT}`));
+}
+
+createServer((req, res) => void handle(req, res)).listen(PORT, () =>
+  console.log(`Health-Tracker agent back-end on http://localhost:${PORT}`),
+);

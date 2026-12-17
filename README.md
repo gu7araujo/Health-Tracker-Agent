@@ -20,19 +20,19 @@ iPhone app ──HTTPS──▶ back-end (Cloud Run) ──▶ Anthropic Message
 
 ## Layout
 
-| Path | What |
-|---|---|
-| `src/agent.ts` | The agent loop: the single API call, message / tool-result / state handlers |
-| `src/tools.ts` | System prompt + the five tool definitions |
-| `src/contract.ts` | Back-end ↔ app types |
-| `src/server.ts` | `node:http` server |
-| `src/store.ts` | Conversation store interface + in-memory store (dev/tests) |
-| `src/store-postgres.ts` | Postgres store with per-conversation lease (production) |
-| `sql/schema.sql` | Database schema |
-| `tools/` | `fake-phone.ts`: terminal stand-in for the iPhone app |
-| `evals/` | Evals against the real model (billed) |
-| `test/` | Mocked tests (no network, free) |
-| `docs/` | Plan, decisions, production changes, deploy checklist |
+| Path                    | What                                                                        |
+| ----------------------- | --------------------------------------------------------------------------- |
+| `src/agent.ts`          | The agent loop: the single API call, message / tool-result / state handlers |
+| `src/tools.ts`          | System prompt + the five tool definitions                                   |
+| `src/contract.ts`       | Back-end ↔ app types                                                        |
+| `src/server.ts`         | `node:http` server                                                          |
+| `src/store.ts`          | Conversation store interface + in-memory store (dev/tests)                  |
+| `src/store-postgres.ts` | Postgres store with per-conversation lease (production)                     |
+| `sql/schema.sql`        | Database schema                                                             |
+| `tools/`                | `fake-phone.ts`: terminal stand-in for the iPhone app                       |
+| `evals/`                | Evals against the real model (billed)                                       |
+| `test/`                 | Mocked tests (no network, free)                                             |
+| `docs/`                 | Plan, decisions, production changes, deploy checklist                       |
 
 ## Development
 

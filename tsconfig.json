@@ -8,9 +8,5 @@
     "skipLibCheck": true,
     "outDir": "dist"
   },
-  "include": [
-    "src",
-    "tools",
-    "evals"
-  ]
+  "include": ["src", "tools", "evals"]
 }

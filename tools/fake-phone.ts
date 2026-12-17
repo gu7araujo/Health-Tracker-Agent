@@ -14,7 +14,10 @@ const today = new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD, local time
 const yesterday = new Date(Date.now() - 86_400_000).toLocaleDateString("en-CA");
 const phone = new Phone([
   {
-    date: yesterday, water_liters: 1.75, mood: "good", workouts: [],
+    date: yesterday,
+    water_liters: 1.75,
+    mood: "good",
+    workouts: [],
     meals: [
       { id: randomUUID().toUpperCase(), items: ["eggs", "toast"], size: "small", satisfaction: "fifty" },
       { id: randomUUID().toUpperCase(), items: ["rice", "beans", "chicken"], size: "medium", satisfaction: "eighty" },
@@ -22,9 +25,13 @@ const phone = new Phone([
   },
 ]);
 
-// ── The app's loop (lesson 5): send, run tool rounds, show the reply ───────────
-async function post(path: string, body: unknown): Promise<ChatResponse> {
-  const res = await fetch(BASE + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+// ── The app's loop: send, run tool rounds, show the reply ──────────────────────
+async function post(path: string, body: unknown) {
+  const res = await fetch(BASE + path, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
   return (await res.json()) as ChatResponse;
 }
 

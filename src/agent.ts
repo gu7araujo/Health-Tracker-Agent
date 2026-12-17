@@ -22,11 +22,8 @@ const CANCELLED = "Cancelled: the user moved on.";
 type Block = Anthropic.Beta.BetaContentBlockParam;
 type ToolUse = Anthropic.Beta.BetaToolUseBlockParam;
 
-// ── State is read off the transcript's tail (lesson 5) ──────────────────────────
-type State =
-  | { kind: "needs_api_call" }
-  | { kind: "awaiting"; calls: ToolUse[] }
-  | { kind: "idle"; reply: string };
+// ── State is read off the transcript's tail ─────────────────────────────────────
+type State = { kind: "needs_api_call" } | { kind: "awaiting"; calls: ToolUse[] } | { kind: "idle"; reply: string };
 
 function blocksOf(m: Anthropic.Beta.BetaMessageParam): Block[] {
   if (m.role === "system") return []; // we never send mid-conversation system messages
@@ -44,7 +41,7 @@ function state(c: Conversation): State {
 }
 
 // ── The only place the API is called ────────────────────────────────────────────
-async function callClaude(c: Conversation, onText?: (delta: string) => void): Promise<Anthropic.Beta.BetaMessage> {
+async function callClaude(c: Conversation, onText?: (delta: string) => void) {
   const params = {
     model: MODEL,
     max_tokens: onText ? 64000 : 16000, // thinking counts against it
@@ -72,8 +69,10 @@ async function respond(c: Conversation, onText?: (delta: string) => void): Promi
     } catch (err) {
       // After the SDK's own retries. Nothing appended: state stays "needs an API call",
       // so GET /chat/state retries. Most specific class first.
-      if (err instanceof Anthropic.RateLimitError) return { conversation_id: id, status: "error", message: "Busy right now. Try again in a moment." };
-      if (err instanceof Anthropic.APIConnectionError) return { conversation_id: id, status: "error", message: "Couldn't reach the assistant. Try again." };
+      if (err instanceof Anthropic.RateLimitError)
+        return { conversation_id: id, status: "error", message: "Busy right now. Try again in a moment." };
+      if (err instanceof Anthropic.APIConnectionError)
+        return { conversation_id: id, status: "error", message: "Couldn't reach the assistant. Try again." };
       if (err instanceof Anthropic.APIError) {
         console.error(`Messages API ${err.status ?? "stream"} ${err.type ?? ""}: ${err.message}`);
         return { conversation_id: id, status: "error", message: "Something went wrong. Try again." };
@@ -107,7 +106,7 @@ async function respond(c: Conversation, onText?: (delta: string) => void): Promi
   }
 }
 
-// ── Endpoint handlers (blueprint §6) ────────────────────────────────────────────
+// ── Endpoint handlers ───────────────────────────────────────────────────────────
 const contextBlock = (ctx: ChatContext): Block => ({
   type: "text",
   text: `<context>today=${ctx.today} (${ctx.weekday}), time_zone=${ctx.time_zone}</context>`,
@@ -120,7 +119,7 @@ export function handleMessage(store: ConversationStore, body: PostMessageBody, o
     const s = state(c);
     const blocks: Block[] = [];
     if (s.kind === "awaiting") {
-      // Every tool_use needs a result, and results come first (lesson 3).
+      // Every tool_use needs a result, and results come first.
       for (const call of s.calls) blocks.push({ type: "tool_result", tool_use_id: call.id, content: CANCELLED });
     }
     blocks.push(contextBlock(body.context), { type: "text", text: body.text });
