@@ -23,6 +23,8 @@ npm run dev         # local server, REAL billed API calls
 npm run eval        # free listing; adding --go makes billed calls
 ```
 
+A pre-commit hook (Husky + lint-staged) runs `eslint --fix` and `prettier --write` on staged files; don't bypass it with `--no-verify`.
+
 Never run billed commands (`dev` against the real API, `eval -- --go`, `eval:judge -- --go`) unless asked.
 
 ## Working on the plan
