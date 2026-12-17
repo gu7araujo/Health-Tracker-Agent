@@ -1,0 +1,8 @@
+node_modules/
+dist/
+src/secrets.ts
+evals/results/
+.DS_Store
+.env*
+!.env.example
+CLAUDE.local.md

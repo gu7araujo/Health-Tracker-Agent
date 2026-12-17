@@ -1,0 +1,28 @@
+{
+  "name": "health-tracker-agent-backend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "dev": "tsx src/server.ts",
+    "test": "tsx test/loop.test.ts && tsx test/edges.test.ts && tsx test/store-postgres.test.ts && tsx test/evals.test.ts",
+    "eval": "tsx evals/run.ts",
+    "eval:compare": "tsx evals/compare.ts",
+    "eval:judge": "tsx evals/check-judge.ts",
+    "phone": "tsx tools/fake-phone.ts",
+    "phone:proxyman": "NODE_USE_ENV_PROXY=1 HTTP_PROXY=http://127.0.0.1:9090 BACKEND_URL=http://localhost.proxyman.io:8787 tsx tools/fake-phone.ts",
+    "build": "tsc",
+    "start": "node dist/src/server.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@types/node": "^22",
+    "@types/pg": "^8.23.1",
+    "tsx": "^4",
+    "typescript": "^5"
+  }
+}

@@ -1,0 +1,47 @@
+# CLAUDE.md
+
+Back-end (TypeScript, Node 22, ESM) for the Health-Tracker iPhone app's Claude chat agent. Overview: [README.md](README.md).
+
+## Related repo: the iPhone app
+
+The front-end lives in https://github.com/gu7araujo/Health-Tracker-App (public). Check it when you need the real implementation:
+- data models (day, meal, workout, mood, day status)
+- the tool handlers that run `get_days`, `log_water`, `manage_meal`, `manage_workout`, `set_mood`
+- the client side of the contract in `src/contract.ts`
+
+Tool schemas in `src/tools.ts` must match the app. A local checkout may be listed in `CLAUDE.local.md`.
+
+## Commands
+
+```bash
+npm run typecheck   # tsc --noEmit
+npm test            # mocked tests, no network, free: run after every change
+npm run dev         # local server, REAL billed API calls
+npm run eval        # free listing; adding --go makes billed calls
+```
+
+Never run billed commands (`dev` against the real API, `eval -- --go`, `eval:judge -- --go`) unless asked.
+
+## Working on the plan
+
+- The production rollout is tracked in [docs/plan.md](docs/plan.md). Work one part at a time.
+- When a part is done: tick its checkboxes, set its status (⬜ → 🟨 → ✅), and add a dated row to the progress log.
+- If a decision changes, update [docs/decisions.md](docs/decisions.md) in the same change.
+- Production stack: Cloud Run `us-east4`, Secret Manager, Neon Postgres AWS `us-east-1`.
+
+## Code rules
+
+- `src/agent.ts` is the only place that calls the Anthropic API. Keep `SYSTEM` and `TOOLS` byte-identical across calls (prompt caching).
+- Conversation state is the transcript itself. Append assistant content verbatim; don't add a separate state field.
+- Every `tool_use` needs a matching `tool_result`, results first in the user turn.
+- Write tools must stay in `WRITE_TOOLS` (`src/tools.ts`), so the app asks the user to confirm.
+- Storage goes through the `ConversationStore` interface. `InMemoryStore` is for tests/dev only; production uses `PostgresStore`.
+- Imports use the `.js` extension (NodeNext).
+- Keep it simple: `node:http`, no framework, minimal dependencies.
+
+## Security & privacy (public repo)
+
+- Transcripts are **health data**: never log message content; keep retention short.
+- No secrets in code or commits. Config comes from env vars, and in production from Google Secret Manager.
+- `src/secrets.ts` and `.env*` are gitignored and must stay that way.
+- Every conversation query is scoped to its `owner` (the authenticated principal).
