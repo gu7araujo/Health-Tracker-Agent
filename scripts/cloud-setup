@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Installs the Claude Code plugins .claude/settings.json enables, all from third-party marketplaces,
+# for a cloud session.
+# A cloud session installs no plugin from the repo's settings and has none of the user's
+# marketplaces, so without this the plugins stay uninstalled. Paste this file into the cloud
+# environment's setup script, which runs before Claude Code starts (a SessionStart hook runs after
+# plugins load, too late). The body runs in a subshell, so its options and exit stay inside it and
+# the rest of the setup script still runs.
+# Never fails: a non-zero setup script stops the session from starting, so a failed call only warns.
+# Each marketplace is pinned to a full commit sha (owner/repo#sha), so plugin updates arrive only by a PR here.
+# Usage: scripts/cloud-setup. Exit code: always 0.
+(
+  set -uo pipefail
+
+  # Each marketplace is pinned to a commit (owner/repo#sha): a cloud session can push branches, so
+  # it runs only the third-party plugin code reviewed here. To update one, read the upstream diff
+  # since the pinned sha, then replace the sha (and the version in its comment). Take the new sha from the
+  # upstream default branch or a release tag: GitHub also serves a fork's commits under the parent repo.
+  marketplaces=(
+    cursor/plugins#37a77f767cd0a409a746e00bff005f6a9166d218 # pstack 0.15.51
+  )
+  plugins=(pstack@cursor-plugins)
+
+  if ! command -v claude >/dev/null; then
+    echo "warning: claude is not on PATH; plugins not installed: ${plugins[*]}" >&2
+    exit 0
+  fi
+
+  for repo in "${marketplaces[@]}"; do
+    claude plugin marketplace add "$repo" || echo "warning: could not add marketplace $repo" >&2
+  done
+  for plugin in "${plugins[@]}"; do
+    claude plugin install "$plugin" || echo "warning: could not install plugin $plugin" >&2
+  done
+  exit 0
+)
