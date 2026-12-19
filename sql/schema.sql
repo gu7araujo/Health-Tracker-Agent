@@ -3,7 +3,7 @@ CREATE TABLE IF NOT EXISTS conversations (
   id              text PRIMARY KEY,
   owner           text NOT NULL,              -- session token's sub
   messages        jsonb NOT NULL,             -- the exact transcript sent to the API (health data!)
-  last_message_id text,
+  message_ids     jsonb NOT NULL DEFAULT '[]', -- every message_id taken, to recognize retries
   tool_rounds     int NOT NULL DEFAULT 0,
   lease_token     text,                       -- who holds the per-conversation lock
   lease_until     timestamptz,                -- lock expiry, in case a holder dies

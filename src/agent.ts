@@ -63,6 +63,10 @@ async function callClaude(c: Conversation, onText?: (delta: string) => void) {
 async function respond(c: Conversation, onText?: (delta: string) => void): Promise<ChatResponse> {
   const id = c.id;
   if (state(c).kind === "needs_api_call") {
+    // Checked here, not where results arrive, so a retry can't get past the cap.
+    if (c.toolRoundsThisTurn > MAX_TOOL_ROUNDS) {
+      return { conversation_id: id, status: "error", message: "That took too many steps. Try a simpler request." };
+    }
     let message: Anthropic.Beta.BetaMessage;
     try {
       message = await callClaude(c, onText);
@@ -114,7 +118,7 @@ const contextBlock = (ctx: ChatContext): Block => ({
 
 export function handleMessage(store: ConversationStore, body: PostMessageBody, onText?: (d: string) => void) {
   return store.withConversation(body.conversation_id, async (c): Promise<ChatResponse> => {
-    if (body.message_id === c.lastMessageId) return respond(c, onText); // a retry: already taken
+    if (c.messageIds.includes(body.message_id)) return respond(c, onText); // a retry, maybe a late one: already taken
 
     const s = state(c);
     const blocks: Block[] = [];
@@ -130,7 +134,7 @@ export function handleMessage(store: ConversationStore, body: PostMessageBody, o
     } else {
       c.messages.push({ role: "user", content: blocks });
     }
-    c.lastMessageId = body.message_id;
+    c.messageIds.push(body.message_id);
     c.toolRoundsThisTurn = 0;
     return respond(c, onText);
   });
@@ -153,12 +157,12 @@ function toToolResult(r: ToolOutcome): Anthropic.Beta.BetaToolResultBlockParam {
   }
 }
 
-const answeredIds = (c: Conversation) =>
-  new Set(
+const answersOf = (c: Conversation) =>
+  new Map(
     c.messages
       .filter((m) => m.role === "user")
       .flatMap(blocksOf)
-      .flatMap((b) => (b.type === "tool_result" ? [b.tool_use_id] : [])),
+      .flatMap((b) => (b.type === "tool_result" ? [[b.tool_use_id, b] as const] : [])),
   );
 
 export function handleToolResults(store: ConversationStore, body: PostToolResultsBody, onText?: (d: string) => void) {
@@ -166,19 +170,29 @@ export function handleToolResults(store: ConversationStore, body: PostToolResult
     const s = state(c);
     const ids = body.results.map((r) => r.call_id);
     const pending = s.kind === "awaiting" ? s.calls.map((call) => call.id) : [];
-    const matches = pending.length === ids.length && pending.every((p) => ids.includes(p));
+    const matches = ids.length > 0 && pending.length === ids.length && pending.every((p) => ids.includes(p));
 
     if (!matches) {
-      const answered = answeredIds(c);
-      if (ids.length > 0 && ids.every((i) => answered.has(i))) return respond(c, onText); // a retry
-      throw new ConflictError(await respond(c));
+      const answers = answersOf(c);
+      if (ids.length > 0 && ids.every((i) => answers.has(i))) {
+        // A retry. Or the user moved on while the app ran the call: the real outcome replaces "cancelled".
+        for (const r of body.results) {
+          const answer = answers.get(r.call_id);
+          if (answer?.content === CANCELLED) Object.assign(answer, toToolResult(r));
+        }
+        return respond(c, onText);
+      }
+      // Throwing discards the draft, so don't call the API here: its tool calls would never be saved.
+      throw new ConflictError(
+        s.kind === "needs_api_call"
+          ? { conversation_id: c.id, status: "error", message: "Something went wrong. Try again." }
+          : await respond(c),
+      );
     }
 
     const byId = new Map(body.results.map((r) => [r.call_id, r]));
     c.messages.push({ role: "user", content: pending.map((p) => toToolResult(byId.get(p)!)) }); // call order
-    if (++c.toolRoundsThisTurn > MAX_TOOL_ROUNDS) {
-      return { conversation_id: c.id, status: "error", message: "That took too many steps. Try a simpler request." };
-    }
+    c.toolRoundsThisTurn++;
     return respond(c, onText);
   });
 }

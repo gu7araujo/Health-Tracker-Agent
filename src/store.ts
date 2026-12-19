@@ -5,7 +5,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 export interface Conversation {
   id: string;
   messages: Anthropic.Beta.BetaMessageParam[]; // the exact transcript sent to the API
-  lastMessageId: string | null;
+  messageIds: string[]; // every message_id taken, so a late retry is recognized
   toolRoundsThisTurn: number;
 }
 
@@ -33,7 +33,7 @@ export class InMemoryStore implements ConversationStore {
         let convo = this.conversations.get(key);
         if (!convo) {
           if (id !== null) throw new NotFoundError(`No conversation ${id}`);
-          convo = { id: key, messages: [], lastMessageId: null, toolRoundsThisTurn: 0 };
+          convo = { id: key, messages: [], messageIds: [], toolRoundsThisTurn: 0 };
         }
         const draft = structuredClone(convo); // a failed fn leaves the stored copy untouched
         const result = await fn(draft);

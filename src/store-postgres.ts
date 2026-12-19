@@ -4,7 +4,7 @@ import { NotFoundError, type Conversation, type ConversationStore } from "./stor
 
 export class BusyError extends Error {}
 
-type Row = { id: string; messages: Conversation["messages"]; last_message_id: string | null; tool_rounds: number };
+type Row = { id: string; messages: Conversation["messages"]; message_ids: string[]; tool_rounds: number };
 
 const LEASE_SECONDS = 300; // ≥ the platform's request timeout, so a live request never loses its lease
 
@@ -22,10 +22,10 @@ export class PostgresStore implements ConversationStore {
       const result = await fn(convo);
       const saved = await this.pool.query(
         `UPDATE conversations
-            SET messages = $3, last_message_id = $4, tool_rounds = $5,
+            SET messages = $3, message_ids = $4, tool_rounds = $5,
                 lease_token = NULL, lease_until = NULL, updated_at = now()
           WHERE id = $1 AND lease_token = $2`, // fencing: only the lease holder may save
-        [convo.id, token, JSON.stringify(convo.messages), convo.lastMessageId, convo.toolRoundsThisTurn],
+        [convo.id, token, JSON.stringify(convo.messages), JSON.stringify(convo.messageIds), convo.toolRoundsThisTurn],
       );
       if (saved.rowCount !== 1) throw new Error(`Lost the lease on ${convo.id}`);
       return result;
@@ -46,7 +46,7 @@ export class PostgresStore implements ConversationStore {
             SET lease_token = $3, lease_until = now() + make_interval(secs => $4)
           WHERE id = $1 AND owner = $2
             AND (lease_until IS NULL OR lease_until < now())
-        RETURNING id, messages, last_message_id, tool_rounds`,
+        RETURNING id, messages, message_ids, tool_rounds`,
         [id, this.owner, token, LEASE_SECONDS],
       );
       const row = rows[0];
@@ -54,7 +54,7 @@ export class PostgresStore implements ConversationStore {
         return {
           id: row.id,
           messages: row.messages,
-          lastMessageId: row.last_message_id,
+          messageIds: row.message_ids,
           toolRoundsThisTurn: row.tool_rounds,
         };
       }
@@ -75,6 +75,6 @@ export class PostgresStore implements ConversationStore {
        VALUES ($1, $2, '[]', $3, now() + make_interval(secs => $4))`,
       [id, this.owner, token, LEASE_SECONDS],
     );
-    return { id, messages: [], lastMessageId: null, toolRoundsThisTurn: 0 };
+    return { id, messages: [], messageIds: [], toolRoundsThisTurn: 0 };
   }
 }
