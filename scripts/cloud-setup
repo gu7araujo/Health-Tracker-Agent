@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
-# Installs the Claude Code plugins .claude/settings.json enables, all from third-party marketplaces,
+# Installs the repo's npm dependencies (npm ci, whose prepare script installs the Husky pre-commit
+# hook) and the Claude Code plugins .claude/settings.json enables, all from third-party marketplaces,
 # for a cloud session.
+# A cloud session never runs npm install, so without this core.hooksPath stays unset and the hook
+# silently never runs.
 # A cloud session installs no plugin from the repo's settings and has none of the user's
 # marketplaces, so without this the plugins stay uninstalled. Paste this file into the cloud
 # environment's setup script, which runs before Claude Code starts (a SessionStart hook runs after
@@ -20,6 +23,13 @@
     cursor/plugins#37a77f767cd0a409a746e00bff005f6a9166d218 # pstack 0.15.51
   )
   plugins=(pstack@cursor-plugins)
+
+  repo_dir=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
+  if [[ ! -f "$repo_dir/package.json" ]]; then
+    echo "warning: no package.json in $repo_dir; dependencies not installed" >&2
+  elif ! (cd "$repo_dir" && npm ci); then
+    echo "warning: npm ci failed in $repo_dir; dependencies and pre-commit hook not installed" >&2
+  fi
 
   if ! command -v claude >/dev/null; then
     echo "warning: claude is not on PATH; plugins not installed: ${plugins[*]}" >&2
