@@ -24,7 +24,17 @@
   )
   plugins=(pstack@cursor-plugins)
 
-  repo_dir=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
+  # The setup script starts in the checkout's parent folder (/home/user in the cloud), so fall back to
+  # the first git checkout with a package.json one level down.
+  repo_dir=$(git rev-parse --show-toplevel 2>/dev/null) || {
+    repo_dir=$PWD
+    for d in "$PWD"/*/; do
+      if [[ -d "$d.git" && -f "${d}package.json" ]]; then
+        repo_dir=${d%/}
+        break
+      fi
+    done
+  }
   if [[ ! -f "$repo_dir/package.json" ]]; then
     echo "warning: no package.json in $repo_dir; dependencies not installed" >&2
   elif ! (cd "$repo_dir" && npm ci); then
