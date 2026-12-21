@@ -6,6 +6,7 @@
     "typecheck": "tsc --noEmit",
     "dev": "tsx --env-file-if-exists=.env src/server.ts",
     "test": "tsx test/loop.test.ts && tsx test/edges.test.ts && tsx test/store-postgres.test.ts && tsx test/evals.test.ts",
+    "test:fast": "tsx test/loop.test.ts && tsx test/edges.test.ts && tsx test/evals.test.ts",
     "eval": "tsx --env-file-if-exists=.env evals/run.ts",
     "eval:compare": "tsx evals/compare.ts",
     "eval:judge": "tsx --env-file-if-exists=.env evals/check-judge.ts",

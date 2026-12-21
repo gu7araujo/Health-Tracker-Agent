@@ -19,6 +19,7 @@ npm run typecheck   # tsc --noEmit
 npm run lint        # ESLint, type-aware
 npm run format      # Prettier --write (format:check to verify)
 npm test            # mocked tests, no network, free: run after every change
+npm run test:fast   # same minus the slow PGlite test (~1.5 s); the Stop hook runs it with typecheck
 npx tsx test/<file>.test.ts   # one test file, e.g. test/loop.test.ts: use while iterating
 npm run dev         # local server, REAL billed API calls
 npm run eval        # free listing; adding --go makes billed calls
