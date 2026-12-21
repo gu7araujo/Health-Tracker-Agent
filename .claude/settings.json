@@ -14,7 +14,9 @@
       "Edit(**/.env.development)",
       "Edit(**/.env.staging)",
       "Edit(**/.env.production)",
-      "Edit(**/.env.test)"
+      "Edit(**/.env.test)",
+      "Bash(gh api *rulesets*)",
+      "Bash(gh api *branches/*/protection*)"
     ]
   },
   "enabledPlugins": {
