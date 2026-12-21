@@ -8,7 +8,7 @@ The agent loop (`src/agent.ts`), contract, tools and `PostgresStore` stay. What 
 
 - Drop the `./secrets.js` import. Client: `new Anthropic({ timeout: 60_000, maxRetries: 2 })`. The SDK reads `ANTHROPIC_API_KEY`, or `ANTHROPIC_BASE_URL` + `ANTHROPIC_AUTH_TOKEN`, from the env.
   - Check: 60 s × 3 attempts = 180 s, which fits Cloud Run's 300 s. Non-streaming calls with thinking at `effort: "medium"` can come close to 60 s. Watch for timeouts in the logs.
-- `MODEL` from env with a default. The hardcoded `"claude-sonnet-5"` should be checked against the current id (`claude-sonnet-5-5`).
+- `MODEL` from env, default `claude-sonnet-5`. Why not `claude-sonnet-5-5` yet: [decisions.md §8](decisions.md#8-model-claude-sonnet-5-set-by-model).
 - Confirm the `server-side-fallback-2026-07-01` beta and `fallbacks: "default"` work on the production workspace.
 - After each API call, add `message.usage` to `usage_daily` (quota).
 

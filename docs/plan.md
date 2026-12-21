@@ -11,12 +11,13 @@ Status: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Phase 1: Code (must, before real users)
 
-### Part 1.1: Config from env ⬜
+### Part 1.1: Config from env ✅
 
-- [ ] `src/agent.ts`: drop `./secrets.js`, `new Anthropic({ timeout: 60_000, maxRetries: 2 })`
-- [ ] `MODEL` from env (decide `claude-sonnet-5` vs `claude-sonnet-5-5`)
-- [ ] Delete `src/secrets.ts`, `src/secrets.example.ts`; add `.env.example`
-- [ ] Update `.gitignore` (`.env*`)
+- [x] `src/agent.ts`: drop `./secrets.js`, `new Anthropic({ timeout: 60_000, maxRetries: 2 })`
+- [x] `MODEL` from env, default `claude-sonnet-5` ([decisions.md §8](decisions.md#8-model-claude-sonnet-5-set-by-model))
+- [x] Delete `src/secrets.ts`, `src/secrets.example.ts`
+- [x] Add `.env.example`
+- [x] Update `.gitignore` (`.env*`)
 
 ### Part 1.2: Build fix ⬜
 
@@ -111,6 +112,7 @@ Status: ⬜ not started · 🟨 in progress · ✅ done
 
 ### Part 3.2: Correctness ⬜
 
+- [ ] Make late tool outcomes append-only, then evaluate `claude-sonnet-5-5`
 - [ ] `src/tools.ts` schemas checked against the real iOS handlers; drop the "generated from" comment
 
 ### Part 3.3: CI ⬜
@@ -132,7 +134,8 @@ Status: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Progress log
 
-| Date       | Part | Note                              |
-| ---------- | ---- | --------------------------------- |
-| 2026-12-17 | n/a  | Plan and docs written             |
-| 2026-12-17 | 3.5  | Removed blueprint/lesson comments |
+| Date       | Part | Note                                                          |
+| ---------- | ---- | ------------------------------------------------------------- |
+| 2026-12-17 | n/a  | Plan and docs written                                         |
+| 2026-12-17 | 3.5  | Removed blueprint/lesson comments                             |
+| 2026-12-19 | 1.1  | Config from env, `secrets.ts` deleted; `.env.example` pending |

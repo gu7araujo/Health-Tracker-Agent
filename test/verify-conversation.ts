@@ -92,7 +92,7 @@ const VARIANTS: Variant[] = [
   },
 ];
 
-// ── Loading src/ (optionally edited) from a scratch copy with stub secrets ───────
+// ── Loading src/ (optionally edited) from a scratch copy ─────────────────────────
 const ROOT = join(import.meta.dirname, "..");
 
 async function load(edits: Variant["edits"]) {
@@ -100,10 +100,7 @@ async function load(edits: Variant["edits"]) {
   mkdirSync(cache, { recursive: true });
   const dir = mkdtempSync(join(cache, "verify-"));
   try {
-    cpSync(join(ROOT, "src"), dir, { recursive: true, filter: (f) => !f.endsWith("secrets.ts") });
-    const stub = ["API_KEY", "AUTH_TOKEN", "BASE_URL"].map((k) => `export const ANTHROPIC_${k} = "";`);
-    stub[0] = 'export const ANTHROPIC_API_KEY = "stub";';
-    writeFileSync(join(dir, "secrets.ts"), stub.join("\n"));
+    cpSync(join(ROOT, "src"), dir, { recursive: true });
     writeFileSync(join(dir, "package.json"), '{"type":"module"}');
     const file = join(dir, "agent.ts");
     let code = readFileSync(file, "utf8");

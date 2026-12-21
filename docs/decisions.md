@@ -20,7 +20,7 @@ This repo started as the blueprint/reference implementation of the Health-Tracke
 
 - Three secrets: `anthropic-api-key`, `database-url`, `session-secret`.
 - Injected as env vars by Cloud Run (`--set-secrets`), **pinned to a version** (`:1`). Bump the version on rotation.
-- `src/secrets.ts` / `src/secrets.example.ts` are **removed from the build**. The SDK reads `ANTHROPIC_API_KEY` from the environment.
+- `src/secrets.ts` / `src/secrets.example.ts` are **deleted**. The SDK reads `ANTHROPIC_API_KEY` from the environment.
 - Local dev keeps `ANTHROPIC_BASE_URL` + `ANTHROPIC_AUTH_TOKEN` as env vars for a gateway.
 - Production uses a **new API key in its own Claude Console workspace**, separate from dev.
 
@@ -62,3 +62,9 @@ This repo started as the blueprint/reference implementation of the Health-Tracke
 | Tool results don't match / `BusyError` | 409    |
 | Daily quota exceeded                   | 429    |
 | Anything else                          | 500    |
+
+### 8. Model: `claude-sonnet-5`, set by `MODEL`
+
+- `MODEL` overrides the default in `src/agent.ts`.
+- `claude-sonnet-5-5` costs the same, with cheaper cache reads, but it ties thinking blocks to an unchanged history. `handleToolResults` replaces an earlier "Cancelled" result when the real outcome arrives late, so the next call may return a 400.
+- Before switching: make that path append-only or set `prefix_mismatch_behavior: "drop_block"`, then compare both models with the evals.

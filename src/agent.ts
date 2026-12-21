@@ -1,20 +1,16 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { ChatContext, ChatResponse, PostMessageBody, PostToolResultsBody, ToolOutcome } from "./contract.js";
 import type { Conversation, ConversationStore } from "./store.js";
-import { ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN, ANTHROPIC_BASE_URL } from "./secrets.js";
 import { SYSTEM, TOOLS, WRITE_TOOLS } from "./tools.js";
 
-// Credentials from src/secrets.ts (local testing). Empty values fall back to the SDK's defaults:
-// ANTHROPIC_BASE_URL, ANTHROPIC_API_KEY / ANTHROPIC_AUTH_TOKEN, or an `ant auth login` profile.
-// apiKey and authToken are mutually exclusive, so pass at most one.
-// The SDK already retries 408/409/429/5xx/529 with backoff.
-export const client = new Anthropic({
-  baseURL: ANTHROPIC_BASE_URL || undefined,
-  ...(ANTHROPIC_AUTH_TOKEN ? { authToken: ANTHROPIC_AUTH_TOKEN } : { apiKey: ANTHROPIC_API_KEY || undefined }),
-  maxRetries: 3,
-});
+// Credentials come from the environment, read by the SDK: ANTHROPIC_API_KEY, or ANTHROPIC_BASE_URL +
+// ANTHROPIC_AUTH_TOKEN for a gateway, or an `ant auth login` profile.
+// 60 s × 3 attempts = 180 s, inside Cloud Run's 300 s. The SDK retries timeouts, 408/409/429 and 5xx.
+export const client = new Anthropic({ timeout: 60_000, maxRetries: 2 });
 
-export const MODEL = "claude-sonnet-5";
+// Not claude-sonnet-5-5 yet: it can reject a transcript whose earlier turns changed, and handleToolResults
+// rewrites CANCELLED results (docs/decisions.md §8). `||`, so an empty MODEL= also means the default.
+export const MODEL = process.env.MODEL || "claude-sonnet-5";
 const MAX_TOOL_ROUNDS = 8;
 const DECLINED = "The user declined this change. Do not retry unless they ask.";
 const CANCELLED = "Cancelled: the user moved on.";

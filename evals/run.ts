@@ -6,7 +6,7 @@ import { parseArgs } from "node:util";
 import { MODEL } from "../src/agent.js";
 import { CASES, categoryOf, type Category } from "./cases.js";
 import { dollars } from "./cost.js";
-import { grade, JUDGE_MODEL, llmJudge, type Check } from "./graders.js";
+import { checkJudge, grade, JUDGE_MODEL, llmJudge, type Check } from "./graders.js";
 import { runCase, tapApi, type Trial } from "./run-case.js";
 import { VARIANTS } from "./variants.js";
 
@@ -72,6 +72,7 @@ if (!args.go) {
 }
 
 // ── Run: 4 trials at a time, stop launching at the spending cap ─────────────────
+if (criteria) await checkJudge();
 tapApi();
 const queue = Array.from({ length: reps }, (_, rep) => cases.map((c) => ({ c, rep }))).flat(); // all of rep 0 first
 const planned = queue.length;

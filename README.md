@@ -44,7 +44,15 @@ npm run typecheck
 npm test                 # mocked, free
 ```
 
-Run locally with real API calls (billed). Set `ANTHROPIC_API_KEY` in your environment, or copy `src/secrets.example.ts` to `src/secrets.ts` (gitignored; being removed, see [plan Part 1.1](docs/plan.md)):
+Run locally with real API calls (billed). Set the variables in your environment or in a gitignored `.env` file, which `dev`, `eval` and `eval:judge` load:
+
+| Variable                                      | What                                                                            |
+| --------------------------------------------- | ------------------------------------------------------------------------------- |
+| `ANTHROPIC_API_KEY`                           | API key. Wins if a token is also set                                            |
+| `ANTHROPIC_BASE_URL` + `ANTHROPIC_AUTH_TOKEN` | A gateway instead of the API key                                                |
+| `MODEL`                                       | Default `claude-sonnet-5`                                                       |
+| `JUDGE_MODEL`                                 | Grades the evals. Default `claude-opus-5-5`. Use a different model from `MODEL` |
+| `PORT`                                        | Default `8787`                                                                  |
 
 ```bash
 npm run dev              # http://localhost:8787 (PORT to change)

@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { createInterface } from "node:readline/promises";
 import { CASES, WEEK } from "./cases.js";
 import { BAD, GOLD } from "./gold.js";
-import { llmJudge } from "./graders.js";
+import { checkJudge, llmJudge } from "./graders.js";
 import { Phone } from "../tools/phone.js";
 import type { Trial } from "./run-case.js";
 import type { RunFile } from "./run.js";
@@ -24,6 +24,7 @@ async function knownAnswers() {
     return console.log(
       `${judged.length} criteria × 2 replies = ${judged.length * 2} judge calls. Nothing was sent. Add --go to run them.`,
     );
+  await checkJudge();
   let wrong = 0;
   for (const { c, turn, criterion, bad } of judged)
     for (const [kind, want] of [

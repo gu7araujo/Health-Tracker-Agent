@@ -5,6 +5,7 @@ import type { Trial } from "./run-case.js";
 const PRICES: [string, number, number, number, number][] = [
   ["sonnet-5-5", 2, 10, 0.1, 2.5],
   ["sonnet-5", 2, 10, 0.2, 2.5],
+  ["sonnet-4-6", 3, 15, 0.3, 3.75],
   ["haiku-5-5", 0.1, 0.5, 0.01, 0.125],
   ["opus-5-5", 4, 20, 0.2, 5],
 ];

@@ -147,7 +147,7 @@ export function codeChecks(expect: Expect, turn: TurnRecord, before: Day[], inde
 }
 
 // ── The LLM judge: one criterion per call ───────────────────────────────────────
-export const JUDGE_MODEL = process.env.JUDGE_MODEL ?? "claude-opus-5-5"; // not the model under test
+export const JUDGE_MODEL = process.env.JUDGE_MODEL || "claude-opus-5-5"; // not the model under test
 
 const JUDGE_SYSTEM = `You grade one reply from a health-log assistant in an iPhone app against ONE criterion.
 PHONE DATA is the only truth about the user's days. Days that are absent have nothing logged.
@@ -194,6 +194,26 @@ export const llmJudge: Judge = async (criterion, turn, trial) => {
   if (res.stop_reason !== "end_turn" || !text) throw new Error(`judge stopped with ${res.stop_reason}`);
   return JSON.parse(text) as Verdict;
 };
+
+/** One tiny judge call, so a wrong JUDGE_MODEL stops the run before the agent spends anything. */
+export async function checkJudge() {
+  const turn = { user: "Hi", calls: [], status: "done" as const, reply: "Hello!", days: [] };
+  try {
+    await llmJudge("The reply is a greeting.", 0, {
+      seed: [],
+      turns: [turn],
+      transcript: [],
+      asked: "",
+      usage: [],
+      judgeUsage: [],
+      stopReasons: [],
+      ms: 0,
+    });
+  } catch (err) {
+    console.error(`\nThe judge (JUDGE_MODEL=${JUDGE_MODEL}) doesn't work, so nothing else was sent.\n${String(err)}`);
+    process.exit(1);
+  }
+}
 
 export async function grade(c: Case, trial: Trial, judge: Judge) {
   const checks: Check[] = [];

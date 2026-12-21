@@ -10,7 +10,7 @@ npx tsx test/verify-conversation.ts             # the check, ~5 s
 npx tsx test/verify-conversation.ts --variants  # proves each property can fail, ~2 s
 ```
 
-Free: the API is mocked and the secrets are stubbed. `npm ci` pins the tools. There is no separate verifier to install.
+Free: the API is mocked, so no key is needed. `npm ci` pins the tools. There is no separate verifier to install.
 
 The checker runs the real `handleMessage`, `handleToolResults` and `handleState` on the real `InMemoryStore`. It tries every order of requests, and every API outcome for each, and checks the properties after each request. It is breadth first, so each counterexample is a shortest one.
 
@@ -21,11 +21,11 @@ The checker runs the real `handleMessage`, `handleToolResults` and `handleState`
 | `src/agent.ts`: `state`, `respond`, `handleMessage`, `handleToolResults`, `handleState`, `answersOf`, `toToolResult` (`ok` only) | all properties   |
 | `src/store.ts`: `InMemoryStore.withConversation` (saves on success, discards when the handler throws)                            | `CallsAreStored` |
 
-Last confirmed against commit `808bc3de8f5d77f7dc7b13bb87591377372901cc` plus the five fixes below, which gives these file versions:
+Last confirmed against commit `808bc3de8f5d77f7dc7b13bb87591377372901cc` plus the Part 1.1 config change (no loop logic changed), which gives these file versions:
 
 ```bash
 git hash-object src/agent.ts src/store.ts src/contract.ts
-# eb108294d092fe5ca9fd9e7d3fc15122d97bda48
+# 2a456916aba0a78dfc37f946cf52c0cdc9e46818
 # 4bee05076a6d25011ee485d1724b20cc2e393d59
 # e6570169be525255ce0c5163df060316b16a4e6a
 ```
