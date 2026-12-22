@@ -35,6 +35,7 @@ Never run billed commands (`dev` against the real API, `eval -- --go`, `eval:jud
 
 - The production rollout is tracked in [docs/plan.md](docs/plan.md). Work one part at a time.
 - When a part is done: tick its checkboxes, set its status (⬜ → 🟨 → ✅), and add a dated row to the progress log.
+- The progress log records merged work, not only finished parts: one row per topic, with Part `n/a` for work outside the plan.
 - If a decision changes, update [docs/decisions.md](docs/decisions.md) in the same change.
 - Production stack: Cloud Run `us-east4`, Secret Manager, Neon Postgres AWS `us-east-1`.
 
