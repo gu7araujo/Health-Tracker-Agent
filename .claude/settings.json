@@ -1,5 +1,11 @@
 {
   "permissions": {
+    "ask": [
+      "Bash(npm run* dev*)",
+      "Bash(npm run* eval* --go*)",
+      "Bash(npx tsx* src/server.ts*)",
+      "Bash(npx tsx* evals/* --go*)"
+    ],
     "deny": [
       "Read(**/.env)",
       "Read(**/.env.local)",
@@ -16,7 +22,11 @@
       "Edit(**/.env.production)",
       "Edit(**/.env.test)",
       "Bash(gh api *rulesets*)",
-      "Bash(gh api *branches/*/protection*)"
+      "Bash(gh api *branches/*/protection*)",
+      "Bash(git* commit* --no-verify*)",
+      "Bash(git* commit -n*)",
+      "Bash(git* commit* -n)",
+      "Bash(git* push* --no-verify*)"
     ]
   },
   "enabledPlugins": {

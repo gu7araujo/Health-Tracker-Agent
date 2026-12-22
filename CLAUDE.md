@@ -20,16 +20,14 @@ npm run lint        # ESLint, type-aware
 npm run format      # Prettier --write (format:check to verify)
 npm test            # mocked tests, no network, free: pre-push and CI run it
 npm run test:fast   # same minus the slow PGlite test (~1.5 s); the Stop hook runs it with typecheck
-npx tsx test/<file>.test.ts   # one test file, e.g. test/loop.test.ts: use while iterating
+npx tsx test/<file>.test.ts   # one test file, e.g. test/loop.test.ts
 npm run dev         # local server, REAL billed API calls
 npm run eval        # free listing; adding --go makes billed calls
 ```
 
-A pre-commit hook (Husky + lint-staged) runs `eslint --fix` and `prettier --write` on staged files, and a pre-push hook runs `npm run typecheck` and `npm test`; don't bypass either with `--no-verify`.
+A pre-commit hook (Husky + lint-staged) runs `eslint --fix` and `prettier --write` on staged files, and a pre-push hook runs `npm run typecheck` and `npm test`.
 
-`main` is protected by a GitHub ruleset: no direct pushes. Work on a branch and open a PR; CI (`.github/workflows/ci.yml`: typecheck, lint, format check, tests) must pass before merge. Never edit or delete the ruleset.
-
-Never run billed commands (`dev` against the real API, `eval -- --go`, `eval:judge -- --go`) unless asked.
+`main` is protected by a GitHub ruleset: no direct pushes. Work on a branch and open a PR; CI (`.github/workflows/ci.yml`: typecheck, lint, format check, tests) must pass before merge.
 
 ## Working on the plan
 
@@ -47,7 +45,7 @@ Never run billed commands (`dev` against the real API, `eval -- --go`, `eval:jud
 - Write tools must stay in `WRITE_TOOLS` (`src/tools.ts`), so the app asks the user to confirm.
 - Storage goes through the `ConversationStore` interface. `InMemoryStore` is for tests/dev only; production uses `PostgresStore`.
 - Imports use the `.js` extension (NodeNext).
-- Inferred types over annotations. `any` is the enemy: use `unknown` and narrow it.
+- Inferred types over annotations.
 - Keep it simple: `node:http`, no framework, minimal dependencies.
 
 ## Security & privacy (public repo)
