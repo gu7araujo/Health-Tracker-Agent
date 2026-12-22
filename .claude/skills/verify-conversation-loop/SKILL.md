@@ -10,6 +10,8 @@ npx tsx test/verify-conversation.ts             # the check, ~5 s
 npx tsx test/verify-conversation.ts --variants  # proves each property can fail, ~2 s
 ```
 
+`npm run verify` is short for the first command; `npm run verify -- --variants` for the second.
+
 Free: the API is mocked, so no key is needed. `npm ci` pins the tools. There is no separate verifier to install.
 
 The checker runs the real `handleMessage`, `handleToolResults` and `handleState` on the real `InMemoryStore`. It tries every order of requests, and every API outcome for each, and checks the properties after each request. It is breadth first, so each counterexample is a shortest one.
