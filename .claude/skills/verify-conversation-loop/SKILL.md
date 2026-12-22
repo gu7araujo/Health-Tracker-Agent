@@ -21,7 +21,7 @@ The checker runs the real `handleMessage`, `handleToolResults` and `handleState`
 | `src/agent.ts`: `state`, `respond`, `handleMessage`, `handleToolResults`, `handleState`, `answersOf`, `toToolResult` (`ok` only) | all properties   |
 | `src/store.ts`: `InMemoryStore.withConversation` (saves on success, discards when the handler throws)                            | `CallsAreStored` |
 
-Last confirmed against commit `808bc3de8f5d77f7dc7b13bb87591377372901cc` plus the Part 1.1 config change (no loop logic changed), which gives these file versions:
+Last confirmed against commit `a9ee271`, which has these file versions:
 
 ```bash
 git hash-object src/agent.ts src/store.ts src/contract.ts
