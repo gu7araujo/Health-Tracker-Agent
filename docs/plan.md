@@ -190,3 +190,4 @@ Done when: `README.md` covers the env vars, schema setup and deploy and links `d
 | 2026-12-21 | n/a  | Claude blocked from changing the `main` ruleset; PR flow documented (#5)     |
 | 2026-12-21 | n/a  | Privacy reviewer and `/pre-merge` skill added (#6)                           |
 | 2026-12-22 | n/a  | Prompt-audit fixes (#7)                                                      |
+| 2026-12-24 | 3.3  | CI also runs the conversation-loop checker, `npm run verify` (#11)           |
