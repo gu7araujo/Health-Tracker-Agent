@@ -21,14 +21,14 @@ npm run format      # Prettier --write (format:check to verify)
 npm test            # mocked tests, no network, free: pre-push and CI run it
 npm run test:fast   # same minus the slow PGlite test (~1.5 s); the Stop hook runs it with typecheck
 npx tsx test/<file>.test.ts   # one test file, e.g. test/loop.test.ts
-npm run verify      # exhaustive loop checker, free, ~5 s: after touching agent/store/contract
+npm run verify      # exhaustive loop checker, free, ~5 s: after touching agent/store/contract; CI runs it
 npm run dev         # local server, REAL billed API calls
 npm run eval        # free listing; adding --go makes billed calls
 ```
 
 A pre-commit hook (Husky + lint-staged) runs `eslint --fix` and `prettier --write` on staged files, and a pre-push hook runs `npm run typecheck` and `npm test`.
 
-`main` is protected by a GitHub ruleset: no direct pushes. Work on a branch and open a PR; CI (`.github/workflows/ci.yml`: typecheck, lint, format check, tests) must pass before merge.
+`main` is protected by a GitHub ruleset: no direct pushes. Work on a branch and open a PR; CI (`.github/workflows/ci.yml`: typecheck, lint, format check, tests, `npm run verify`) must pass before merge.
 
 ## Working on the plan
 
